@@ -7,7 +7,9 @@ import {
   leaveQuietly,
   login,
   newPlayer,
+  openRoomPanel,
   readyAndStart,
+  viewIsUp,
 } from "./support";
 
 // IMP-M8-16 (RR-07): every route of `src/app/routes.tsx` at 400 px, a phone, with no horizontal
@@ -22,7 +24,7 @@ const NARROW = { width: 400, height: 800 };
  */
 async function expectNoHorizontalScroll(page: Page, route: string, navigate = true): Promise<void> {
   if (navigate) await page.goto(route);
-  await expect(page.locator("h1").first()).toBeVisible();
+  await viewIsUp(page);
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
@@ -85,6 +87,8 @@ test.describe("signed in", () => {
       await expectNoHorizontalScroll(a.page, `/rooms/${roomId} (lobby)`, false);
       await readyAndStart(a, b);
       await expectNoHorizontalScroll(a.page, `/rooms/${roomId} (in game)`, false);
+      await openRoomPanel(a);
+      await expectNoHorizontalScroll(a.page, `/rooms/${roomId} (in game, room panel)`, false);
     } finally {
       await leaveQuietly([a, b], roomId);
     }

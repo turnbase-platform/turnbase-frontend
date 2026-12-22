@@ -4,7 +4,7 @@ import { createRoom, enterFromList, gameFrame, login, newPlayer, type Player } f
 // IMP-M14-03 on a real stack: while the host's START_GAME is being worked on, *both* players see
 // progress (spinner and a phase line), the host cannot press Start twice, and the game then opens
 // for both. The phases a player saw are recorded in the page, so the assertions do not depend on
-// catching a short-lived element — a start that takes 3 s and one that takes a minute both pass.
+// catching a short-lived element — a start from the pool and a cold one both pass.
 const WATCH_START = () => {
   const seen: { at: number; text: string }[] = [];
   (window as unknown as { __startSeen: typeof seen }).__startSeen = seen;
@@ -47,9 +47,9 @@ test("both players see the game start progress, then the game opens", async ({ b
   const clickedAt = Date.now();
   await start.click();
 
-  // Then the game opens for both, within what a wedged boot plus a retry can cost.
+  // Then the game opens for both, within what a cold start plus a retry can cost.
   for (const p of [host, guest]) {
-    await expect(gameFrame(p.page).locator("[data-cell]")).toHaveCount(9, { timeout: 150_000 });
+    await expect(gameFrame(p.page).locator("[data-cell]")).toHaveCount(9, { timeout: 60_000 });
   }
   const openedMs = Date.now() - clickedAt;
 

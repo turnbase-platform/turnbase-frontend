@@ -6,6 +6,7 @@ import {
   login,
   listenOnTopics,
   newPlayer,
+  openRoomPanel,
   outsiderFrames,
   playAsGuest,
   playCell,
@@ -71,7 +72,8 @@ test("create, join, ready, start and play Tic-Tac-Toe to a win", async ({ browse
   expect(movers[0]).not.toBe(movers[1]);
 
   for (const p of [a, b]) {
-    await expect(p.page.getByText("The game is over.")).toBeVisible();
+    await openRoomPanel(p);
+    await expect(p.page.getByText("Match over", { exact: true })).toBeVisible();
   }
   // The results payload reaches each frame: the winner (X, three marks) and the loser are told, and
   // the spectator is told whose mark won.

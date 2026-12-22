@@ -31,7 +31,7 @@ updates:
       # Astryx is Beta — design-system.md §1: "pin exact versions... upgrades are deliberate
       # and run through `astryx upgrade --apply`", not a routine version-range bump. No floor
       # at all, because even a patch bump is a different, un-codemodded build until run
-      # through the CLI (the same class of trap IMP-M0-04 found with Espresso).
+      # through the CLI.
       - dependency-name: "@astryxdesign/*"
       - dependency-name: "@stylexjs/stylex"
       # jsdom 30.x's own `engines` field requires Node ^22.22.2 || ^24.15.0 || >=26.0.0, past

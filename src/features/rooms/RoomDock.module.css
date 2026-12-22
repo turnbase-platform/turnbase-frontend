@@ -42,10 +42,11 @@
   background: var(--color-background-popover);
 }
 
+/* As big as the dock with its border, so it starts on the border: at 0 it was cut by a pixel. */
 .mark {
   position: absolute;
-  left: 0;
-  bottom: 0;
+  left: -1px;
+  bottom: -1px;
   display: grid;
   place-items: center;
   width: var(--spacing-12);

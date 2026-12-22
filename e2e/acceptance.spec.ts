@@ -4,9 +4,11 @@ import {
   awaitRefilledBudgets,
   createRoom,
   enterFromList,
+  leaveGame,
   leaveQuietly,
   login,
   newPlayer,
+  openRoomPanel,
   playCell,
   readyAndStart,
   tripwire,
@@ -52,9 +54,10 @@ test.describe("mid-game departures", () => {
       await readyAndStart(a, b);
       await playCell([a, b], 0);
 
-      await a.page.getByRole("button", { name: "Leave room" }).click();
+      await openRoomPanel(b);
+      await leaveGame(a);
       await expect(a.page).toHaveURL(/\/rooms$/);
-      await expect(b.page.getByText("The game is over.")).toBeVisible();
+      await expect(b.page.getByText("Match over", { exact: true })).toBeVisible();
 
       // RR-03: the leaver is gone from the room, and the outcome must still reach both records.
       await expect.poll(() => lastOutcome(b, "bob"), { timeout: 20_000 }).toBe("Victory");
@@ -85,6 +88,7 @@ test.describe("mid-game departures", () => {
       await readyAndStart(a, b);
       await playCell([a, b], 0);
 
+      await openRoomPanel(a);
       // Bob's browser disappears: the platform sees a lost socket, not a leave.
       await b.context.close();
       const lostAt = Date.now();
@@ -92,10 +96,12 @@ test.describe("mid-game departures", () => {
 
       // FR-GRACE: the slot is held, the game is not over, for as long as the grace period runs.
       await a.page.waitForTimeout(45_000);
-      await expect(a.page.getByText("The game is over.")).toBeHidden();
+      await expect(a.page.getByText("Match over", { exact: true })).toBeHidden();
       await expect(a.page.getByText("Disconnected")).toBeVisible();
 
-      await expect(a.page.getByText("The game is over.")).toBeVisible({ timeout: 45_000 });
+      await expect(a.page.getByText("Match over", { exact: true })).toBeVisible({
+        timeout: 45_000,
+      });
       const elapsed = (Date.now() - lostAt) / 1000;
       expect(elapsed, `released after ${elapsed.toFixed(1)} s`).toBeGreaterThanOrEqual(58);
       expect(elapsed, `released after ${elapsed.toFixed(1)} s`).toBeLessThanOrEqual(75);

@@ -197,6 +197,31 @@ export async function enterFromList(
 
 export const gameFrame = (page: Page) => page.frameLocator('iframe[title="Game"]');
 
+const roomDock = (page: Page) => page.getByRole("button", { name: "Room menu" });
+
+/** During and after a game the room lives behind the dock button (`immersive-room.md` §2.2, 2.3). */
+export async function openRoomPanel({ page }: Player): Promise<void> {
+  if ((await roomDock(page).getAttribute("aria-expanded")) !== "true") await roomDock(page).click();
+  await expect(page.getByRole("region", { name: "Room" })).toBeVisible();
+}
+
+/** The open panel lies over a part of the board, so it is shut before the next move. */
+export async function closeRoomPanel({ page }: Player): Promise<void> {
+  if ((await roomDock(page).getAttribute("aria-expanded")) === "true") await roomDock(page).click();
+  await expect(page.getByRole("region", { name: "Room" })).toBeHidden();
+}
+
+/** Leaves from the game screen, which asks for a confirmation (VW-RGAME-012). */
+export async function leaveGame(player: Player): Promise<void> {
+  await openRoomPanel(player);
+  await player.page.getByRole("button", { name: "Leave room" }).click();
+  await player.page.getByRole("button", { name: "Leave", exact: true }).click();
+}
+
+/** Something only a rendered view has: its `h1`, or the dock on the game screen, which has none. */
+export const viewIsUp = (page: Page) =>
+  expect(page.locator("h1").or(roomDock(page)).first()).toBeVisible();
+
 /** Lobby → game: the guest readies up, the host starts. Both pages end on the game frame. */
 export async function readyAndStart(host: Player, guest: Player): Promise<void> {
   await guest.page.getByRole("switch", { name: "I am ready" }).click();
@@ -205,7 +230,7 @@ export async function readyAndStart(host: Player, guest: Player): Promise<void> 
   await start.click();
   for (const p of [host, guest]) {
     await expect(gameFrame(p.page).locator("[data-cell]")).toHaveCount(9, {
-      timeout: 90_000, // a wedged game host boot is recovered by its supervisor in about a minute
+      timeout: 30_000, // a cold start with an empty sandbox pool takes a few seconds
     });
   }
 }

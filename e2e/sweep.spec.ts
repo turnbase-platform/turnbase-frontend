@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import {
   awaitRefilledBudgets,
+  closeRoomPanel,
   createRoom,
   enterFromList,
   expectInteractiveInsideViewport,
@@ -10,9 +11,11 @@ import {
   leaveQuietly,
   login,
   newPlayer,
+  openRoomPanel,
   playAsGuest,
   playCell,
   readyAndStart,
+  viewIsUp,
   type Player,
 } from "./support";
 
@@ -28,7 +31,7 @@ const DESKTOP = [1280, 1920] as const;
 /** The page is measured once its heading is up, so a view still on "Loading…" is not mistaken for a finished one. */
 async function sweep(page: Page, label: string, navigate?: string): Promise<void> {
   if (navigate) await page.goto(navigate);
-  await expect(page.locator("h1").first()).toBeVisible();
+  await viewIsUp(page);
   // A settled page: no skeletons or spinners still on their way out.
   await expect(page.getByText("Loading…")).toHaveCount(0);
   for (const width of DESKTOP) {
@@ -141,6 +144,9 @@ test.describe("registered", () => {
       const players: Player[] = [a, b];
       await sweep(a.page, "in game, host");
       await sweep(c.page, "in game, spectator");
+      await openRoomPanel(a);
+      await sweep(a.page, "in game, host, room panel");
+      await closeRoomPanel(a);
 
       for (const cell of [0, 3, 1, 4, 2]) {
         await playCell(players, cell);
@@ -152,7 +158,8 @@ test.describe("registered", () => {
         }
       }
       for (const p of [a, b, c]) {
-        await expect(p.page.getByText("The game is over.")).toBeVisible();
+        await openRoomPanel(p);
+        await expect(p.page.getByText("Match over", { exact: true })).toBeVisible();
       }
       await sweep(a.page, "results, host");
       await sweep(b.page, "results, player");

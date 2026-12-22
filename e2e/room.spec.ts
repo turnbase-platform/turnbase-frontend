@@ -2,11 +2,13 @@ import { expect, test } from "./fixtures";
 import type { Page } from "@playwright/test";
 import {
   awaitRefilledBudgets,
+  closeRoomPanel,
   createRoom,
   gameFrame,
   leaveQuietly,
   login,
   newPlayer,
+  openRoomPanel,
   playCell,
   TTT_TITLE,
 } from "./support";
@@ -97,7 +99,9 @@ test("lobby → game → results for host, player, spectator and an outsider", a
       await expect(p.page.getByRole("button", { name: /^(Start game|Ready)/ })).toHaveCount(0);
       await expect(gameFrame(p.page).locator('[data-cell="0"]')).not.toHaveText("");
     }
+    await openRoomPanel(a);
     await expect(a.page.getByText("Disconnected")).toBeHidden({ timeout: 30_000 });
+    await closeRoomPanel(a);
 
     // Play out a win: X takes the top row.
     for (const cell of [3, 1, 4, 2]) {
@@ -110,14 +114,15 @@ test("lobby → game → results for host, player, spectator and an outsider", a
 
     // Results: the board stays, and the controls are reachable at 400 px.
     for (const p of [a, b, c]) {
-      await expect(p.page.getByText("The game is over.")).toBeVisible();
+      await openRoomPanel(p);
+      await expect(p.page.getByText("Match over", { exact: true })).toBeVisible();
       await expect(gameFrame(p.page).locator("[data-cell]")).toHaveCount(9);
       await expect(p.page.getByRole("button", { name: "Return to lobby" })).toBeVisible();
       await expect(p.page.getByRole("button", { name: "Leave room" })).toBeVisible();
     }
     await b.page.setViewportSize({ width: 400, height: 800 });
     await expectNoHorizontalScroll(b.page);
-    // Reachable: the page scrolls vertically to it, and nothing covers it once there.
+    // Reachable: the panel scrolls vertically to it, and nothing covers it once there.
     const leave = b.page.getByRole("button", { name: "Leave room" });
     await leave.scrollIntoViewIfNeeded();
     await expect(leave).toBeInViewport();

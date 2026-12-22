@@ -1,13 +1,16 @@
 import { expect, test } from "./fixtures";
 import {
   awaitRefilledBudgets,
+  closeRoomPanel,
   createRoom,
   dropSocket,
   enterFromList,
   gameFrame,
+  leaveGame,
   leaveQuietly,
   login,
   newPlayer,
+  openRoomPanel,
   playCell,
   readyAndStart,
 } from "./support";
@@ -31,12 +34,14 @@ test("a mid-game socket drop resumes with the board intact", async ({ browser })
     await playCell([a, b], 0);
     await expect(gameFrame(b.page).locator('[data-cell="0"]')).not.toHaveText("");
 
+    await openRoomPanel(a);
     // A network failure on bob's side: the platform sees a lost socket, not a leave.
     expect(await dropSocket(b.page)).toBeGreaterThan(0);
     await expect(a.page.getByText("Disconnected")).toBeVisible();
 
     // Bob reconnects on his own, the badge clears, and the game carries on from the same board.
     await expect(a.page.getByText("Disconnected")).toBeHidden({ timeout: 30_000 });
+    await closeRoomPanel(a);
     await expect(gameFrame(b.page).locator('[data-cell="0"]')).not.toHaveText("");
     await playCell([a, b], 3);
     await expect(gameFrame(a.page).locator('[data-cell="3"]')).not.toHaveText("");
@@ -59,11 +64,12 @@ test("leaving mid-game forfeits: the opponent is told and can return to the lobb
     await readyAndStart(a, b);
     await playCell([a, b], 0);
 
-    await a.page.getByRole("button", { name: "Leave room" }).click();
+    await openRoomPanel(b);
+    await leaveGame(a);
 
     // The game is not stuck: bob sees it end and can return to the lobby. The leave reaches the
     // engine inline, not on the 5 s sweep (IMP-M9-05, CA-05), so it is bounded by 1 s.
-    await expect(b.page.getByText("The game is over.")).toBeVisible({ timeout: 1_000 });
+    await expect(b.page.getByText("Match over", { exact: true })).toBeVisible({ timeout: 1_000 });
     await expect(a.page).toHaveURL(/\/rooms$/);
     await b.page.getByRole("button", { name: "Return to lobby" }).click();
     await expect(b.page.getByRole("button", { name: "Start game" })).toBeVisible();

@@ -1,4 +1,9 @@
 import "@testing-library/jest-dom/vitest";
+import { configure } from "@testing-library/react";
+
+// A file's first test also loads the app, which takes over a second when every core runs a worker.
+// Waiting longer than the default 1 s costs time only in a test that fails.
+configure({ asyncUtilTimeout: 4_000 });
 
 // jsdom does not implement matchMedia, and Astryx's navigation and menu components read it on
 // mount. A stub that never matches is the "desktop, no preferences" answer.
