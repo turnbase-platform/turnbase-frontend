@@ -170,6 +170,8 @@ export function openRoomConnection(
   let localVersion: number | null = null;
   let awaitingSnapshot = false;
   let attempt = 0;
+  let instance = instanceHint;
+  let refusals = 0;
   let stopped = false;
   let timer: unknown = null;
   let membership = initialMembership;
@@ -276,6 +278,7 @@ export function openRoomConnection(
     const envelope = JSON.parse(raw) as RoomStateEnvelope;
     localVersion = envelope.version; // V2 — assign, never max()
     awaitingSnapshot = false;
+    refusals = 0;
     handlers.onSnapshot(envelope.payload, envelope.version);
   }
 
@@ -340,7 +343,44 @@ export function openRoomConnection(
       recoverFromRateLimit(envelope.payload);
       return;
     }
+    // Without a correlation ID it is the room subscription that was refused, not one command.
+    if (
+      envelope.payload.code === "ROOM_UNAVAILABLE_RETRY" &&
+      envelope.payload.correlationId === undefined &&
+      localVersion === null
+    ) {
+      moveToOwner(envelope.payload);
+      return;
+    }
     handlers.onError(envelope.payload);
+  }
+
+  /**
+   * Another instance owns the room, and this socket stays on the one that refused for as long as it
+   * lives, so asking again here cannot succeed: open a new socket on the owner the refusal names,
+   * or on any instance if it names none (`room-websocket.md` § Error Handling).
+   */
+  function moveToOwner(refusal: RoomErrorEnvelope["payload"]) {
+    instance = refusal.instance ?? null;
+    const refused = client;
+    client = null; // its close event, and a second refusal, are no longer this connection's
+    refused?.deactivate();
+    connectionLost();
+    timer = environment.setTimer(
+      connect,
+      Math.max(refusal.retryAfterMs ?? 0, backoffDelay(refusals, environment.random())),
+    );
+    refusals += 1;
+  }
+
+  function connectionLost() {
+    handlers.onConnectionChange?.(false);
+    chatSubscription = null;
+    teamSubscription = null;
+    gameSubscriptions = [];
+    clearRecovery(); // the reconnect re-runs the whole attach
+    localVersion = null; // the next snapshot is the source of truth, not this stale value
+    awaitingSnapshot = false;
   }
 
   function subscribeAll(current: StompClientLike) {
@@ -356,6 +396,9 @@ export function openRoomConnection(
    * `/user/queue/room-state` exists, and a delta broadcast in between never reaches
    * `/topic/room.{roomId}` (a gap the next delta would only repair by a resync). A subscription
    * the server drops is never confirmed; the attach watchdog re-runs the whole attach.
+   *
+   * `/user/queue/errors` comes first: a refusal is sent while the refused `SUBSCRIBE` is handled,
+   * and is lost if nothing listens for it yet.
    */
   function subscribeRoom(current: StompClientLike) {
     baseSubscriptions.forEach((subscription) => {
@@ -372,14 +415,14 @@ export function openRoomConnection(
       return { subscription: current.subscribe(destination, callback, { receipt }), receipt };
     };
     const subscribed = [
+      subscribeConfirmed("/user/queue/errors", (message) => {
+        if (client === current) handleError(message.body);
+      }),
       subscribeConfirmed(`/topic/room.${roomId}`, (message) => {
         handleRoomTopicMessage(message.body);
       }),
       subscribeConfirmed("/user/queue/room-state", (message) => {
         handleSnapshot(message.body);
-      }),
-      subscribeConfirmed("/user/queue/errors", (message) => {
-        handleError(message.body);
       }),
       subscribeConfirmed(`/topic/room.${roomId}.start`, (message) => {
         const envelope = parseOrDrop(message.body) as GameStartStatusEnvelope | undefined;
@@ -404,7 +447,7 @@ export function openRoomConnection(
     timer = null;
     // Exactly one connection: a stale client is torn down before a new one exists.
     client?.deactivate();
-    const current = environment.createClient(brokerUrl(instanceHint));
+    const current = environment.createClient(brokerUrl(instance));
     client = current;
 
     current.onConnect = () => {
@@ -419,14 +462,8 @@ export function openRoomConnection(
     };
 
     current.onWebSocketClose = () => {
-      handlers.onConnectionChange?.(false);
-      chatSubscription = null;
-      teamSubscription = null;
-      gameSubscriptions = [];
-      clearRecovery(); // the reconnect re-runs the whole attach
-      if (stopped) return;
-      localVersion = null; // the next snapshot is the source of truth, not this stale value
-      awaitingSnapshot = false;
+      if (client !== current) return; // already replaced, or closed by the caller
+      connectionLost();
       timer = environment.setTimer(connect, backoffDelay(attempt, environment.random()));
       attempt += 1;
     };

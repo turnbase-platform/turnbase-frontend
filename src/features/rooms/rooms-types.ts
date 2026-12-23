@@ -242,5 +242,7 @@ export interface RoomErrorEnvelope {
     roomId?: string;
     details?: Record<string, unknown>;
     retryAfterMs?: number;
+    /** `ROOM_UNAVAILABLE_RETRY` on a subscription: the instance that owns the room, if known. */
+    instance?: string;
   };
 }

@@ -294,9 +294,10 @@ describe("openRoomConnection", () => {
     latest().open();
     latest().emit("/user/queue/errors", {
       type: "ERROR",
-      payload: { code: "ROOM_UNAVAILABLE_RETRY", message: "busy" },
+      payload: { correlationId: "corr-1", code: "ROOM_UNAVAILABLE_RETRY", message: "busy" },
     });
     expect(handlers.onError).toHaveBeenCalledWith({
+      correlationId: "corr-1",
       code: "ROOM_UNAVAILABLE_RETRY",
       message: "busy",
     });
@@ -338,6 +339,85 @@ describe("openRoomConnection", () => {
     second.open();
     // A fresh client re-subscribes on its own onConnect — it does not inherit `first`'s topics.
     expect(second.isSubscribed(`/topic/room.${ROOM_ID}`)).toBe(true);
+  });
+
+  describe("a room subscription refused because another instance owns the room", () => {
+    const refusal = (payload: Record<string, unknown> = {}) => ({
+      type: "ERROR",
+      payload: {
+        code: "ROOM_UNAVAILABLE_RETRY",
+        message: "elsewhere",
+        retryAfterMs: 2_000,
+        ...payload,
+      },
+    });
+    const live = (timers: ReturnType<typeof harness>["timers"]) => timers.filter((t) => !t.cleared);
+
+    it("listens for errors before it subscribes to anything that can be refused", () => {
+      const { latest } = harness();
+      const subscribe = vi.spyOn(latest(), "subscribe");
+      latest().open();
+      expect(subscribe.mock.calls[0]?.[0]).toBe("/user/queue/errors");
+    });
+
+    it("opens a new socket on the instance the refusal names, once, after the given wait", () => {
+      const { handlers, timers, latest } = harness();
+      const first = latest();
+      first.open();
+      first.emit("/user/queue/errors", refusal({ instance: "pod-b" }));
+      first.emit("/user/queue/errors", refusal({ instance: "pod-b" })); // the `.start` topic's own
+      first.close(); // the old socket's close event, late
+
+      expect(first.activated).toBe(false);
+      expect(handlers.onError).not.toHaveBeenCalled();
+      expect(handlers.onConnectionChange).toHaveBeenLastCalledWith(false);
+      const pending = live(timers);
+      expect(pending).toHaveLength(1);
+      expect(pending[0].delayMs).toBe(2_000);
+
+      pending[0].callback();
+      expect(FakeStompClient.instances).toHaveLength(2);
+      expect(latest().brokerURL).toBe(brokerUrl("pod-b"));
+    });
+
+    it("keeps to that instance when the socket later drops for another reason", () => {
+      const { timers, latest } = harness();
+      latest().open();
+      latest().emit("/user/queue/errors", refusal({ instance: "pod-b" }));
+      live(timers)[0].callback();
+      latest().open();
+      latest().close();
+      timers[timers.length - 1]?.callback();
+      expect(latest().brokerURL).toBe(brokerUrl("pod-b"));
+    });
+
+    it("drops its hint when the refusal names nobody, and backs off while refused", () => {
+      const { timers, latest } = harness();
+      const delays: number[] = [];
+      for (const instance of ["pod-b", undefined, undefined, undefined]) {
+        latest().open();
+        latest().emit("/user/queue/errors", refusal({ instance }));
+        const timer = timers[timers.length - 1];
+        delays.push(timer.delayMs);
+        timer.callback();
+      }
+      expect(latest().brokerURL).toBe(brokerUrl(null));
+      expect(delays).toEqual([2_000, 2_000, 4_000, 8_000]);
+    });
+
+    it("leaves the refusal of one command to the caller", () => {
+      const { handlers, latest } = harness();
+      latest().open();
+      latest().emit("/user/queue/room-state", {
+        type: "ROOM_STATE",
+        version: 5,
+        payload: snapshot(),
+      });
+      latest().emit("/user/queue/errors", refusal({ correlationId: "corr-1" }));
+      expect(handlers.onError).toHaveBeenCalledTimes(1);
+      expect(FakeStompClient.instances).toHaveLength(1);
+      expect(latest().activated).toBe(true);
+    });
   });
 
   it("resets the reconnect attempt counter after a successful connection", () => {
