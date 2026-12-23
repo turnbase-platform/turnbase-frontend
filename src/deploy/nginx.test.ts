@@ -24,6 +24,7 @@ function render(env: Record<string, string>): { config: string; vars: Record<str
     "TURNBASE_PLATFORM_PORT",
     "TURNBASE_PLATFORM_PODS_DOMAIN",
     "TURNBASE_DNS_RESOLVER",
+    "TURNBASE_REAL_IP",
   ];
   const script = `. "${file("15-derive-origins.envsh")}"; ${names
     .map((name) => `printf '%s=%s\\n' ${name} "$${name}"`)
@@ -39,7 +40,7 @@ function render(env: Record<string, string>): { config: string; vars: Record<str
   const config = execFileSync(
     "envsubst",
     [
-      "$TURNBASE_FRAME_SRC $TURNBASE_GAME_HOST_REGEX $TURNBASE_PLATFORM_HOST $TURNBASE_FRONTEND_UPSTREAM $TURNBASE_PLATFORM_PORT $TURNBASE_PLATFORM_PODS_DOMAIN $TURNBASE_DNS_RESOLVER",
+      "$TURNBASE_FRAME_SRC $TURNBASE_GAME_HOST_REGEX $TURNBASE_PLATFORM_HOST $TURNBASE_FRONTEND_UPSTREAM $TURNBASE_PLATFORM_PORT $TURNBASE_PLATFORM_PODS_DOMAIN $TURNBASE_DNS_RESOLVER $TURNBASE_REAL_IP",
     ],
     {
       env: { ...cleanEnv, ...vars },
@@ -214,6 +215,22 @@ describe("forwarded client address (rate-limiting.md § Client identity, IMP-M10
       expect(line.trim()).toBe("proxy_set_header X-Forwarded-For $remote_addr;");
     }
     expect(config).not.toContain("proxy_add_x_forwarded_for");
+  });
+
+  // IMP-M22-12: behind an ingress the observed peer is the ingress, so everybody would share one address.
+  it("trusts nobody's X-Forwarded-For unless the deployment names its proxies", () => {
+    expect(config).not.toContain("set_real_ip_from");
+    expect(config).not.toContain("real_ip_header");
+  });
+
+  it("takes the client address from the named proxies only, skipping them from the right", () => {
+    const behind = render({ TURNBASE_FRONTEND_TRUSTED_PROXIES: "10.42.0.0/16, fd00::/8" }).config;
+    expect(behind.match(/set_real_ip_from [^;]+;/g)).toEqual([
+      "set_real_ip_from 10.42.0.0/16;",
+      "set_real_ip_from fd00::/8;",
+    ]);
+    expect(behind).toContain("real_ip_header X-Forwarded-For;");
+    expect(behind).toContain("real_ip_recursive on;");
   });
 });
 

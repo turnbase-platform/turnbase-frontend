@@ -29,6 +29,10 @@ map $arg_instance $ws_pod {
 # resolving within seconds, and a failed lookup falls back to the Service anyway.
 resolver ${TURNBASE_DNS_RESOLVER} valid=5s ipv6=off;
 
+# The client's address as reported by the deployment's own proxies, when it names any
+# (15-derive-origins.envsh). It becomes $remote_addr, so the headers below still overwrite what the client sent.
+${TURNBASE_REAL_IP}
+
 # IMP-M10-18: the Hosts the fall-through may serve — the games origin, as derived by
 # 15-derive-origins.envsh. The platform host has its own server below.
 map $host $known_game_host {
