@@ -17,7 +17,7 @@ export function SettingsPage() {
         {settings.loadFailed ? (
           <LoadError message="Could not load your account settings." onRetry={settings.retry} />
         ) : (
-          <Text>Loading…</Text>
+          <Text>Loading...</Text>
         )}
       </Stack>
     );

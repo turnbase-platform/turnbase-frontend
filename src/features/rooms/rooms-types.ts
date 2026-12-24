@@ -223,6 +223,8 @@ export type GameStartFailureReason =
 
 export interface GameStartStatus {
   phase: GameStartPhase;
+  /** How long this start has been going on. The phase is repeated every 3 seconds until it ends. */
+  elapsedMs: number;
   /** Present only with `FAILED`. */
   reason?: GameStartFailureReason;
 }

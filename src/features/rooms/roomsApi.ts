@@ -63,8 +63,12 @@ export async function createRoom(request: {
   return { room, instanceHint: headers.get("X-TurnBase-Room-Instance") };
 }
 
-/** Attempts left before a repeatedly-`503` claim is surfaced rather than retried forever. */
-const MAX_JOIN_ATTEMPTS = 10;
+/**
+ * Attempts before a repeated `503` is surfaced rather than retried forever. A room is not entered
+ * while its game starts, and each attempt then takes about 4 s (2 s for the room's lock, 2 s of
+ * `retryAfterMs`), so this outlasts the longest start: 40 s for a server, 35 s for the session.
+ */
+const MAX_JOIN_ATTEMPTS = 20;
 
 function defaultWait(ms: number): Promise<void> {
   return new Promise((resolve) => {

@@ -1,9 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { RoomEntryView } from "./RoomEntryView";
 import type { RoomResource } from "./rooms-types";
+import { ENTRY_SLOW_MS } from "./startStatus";
 import type { RoomEntry } from "./useRoomEntry";
 
 const room = (over: Partial<RoomResource> = {}) =>
@@ -26,9 +27,27 @@ function view(entry: RoomEntry["entry"], failure: string | null = null) {
 }
 
 describe("RoomEntryView", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("says the room is being entered while resolving", () => {
     view({ status: "resolving" });
-    expect(screen.getByText("Entering room…")).toBeTruthy();
+    expect(screen.getByText("Entering the room...")).toBeTruthy();
+  });
+
+  it("says why when entering takes long: a room is not entered while its game starts", () => {
+    vi.useFakeTimers();
+    view({ status: "resolving" });
+    act(() => {
+      vi.advanceTimersByTime(ENTRY_SLOW_MS - 1);
+    });
+    expect(screen.queryByText(/busy/)).toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(screen.getByText("Entering the room...")).toBeTruthy();
+    expect(screen.getByText(/The room is busy, probably starting its game/)).toBeTruthy();
   });
 
   it("explains an unavailable room and links back to the list", () => {

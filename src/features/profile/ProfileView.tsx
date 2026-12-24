@@ -25,7 +25,7 @@ export function ProfileView({
   if (state.status === "loading") {
     return (
       <div className={styles.page}>
-        <Text>Loading…</Text>
+        <Text>Loading...</Text>
       </div>
     );
   }

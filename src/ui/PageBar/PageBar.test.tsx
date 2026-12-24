@@ -32,13 +32,13 @@ describe("PageBar", () => {
   it("reports the range it shows, from the server's total", () => {
     render(<PageBar {...BASE} page={2} total={60} />);
     expect(screen.getByRole("navigation", { name: "games pages" })).toHaveTextContent(
-      "26–50 of 60",
+      "26-50 of 60",
     );
   });
 
   it("clips the last page's range to the total", () => {
     render(<PageBar {...BASE} page={3} total={60} />);
-    expect(screen.getByText("51–60 of 60")).toBeInTheDocument();
+    expect(screen.getByText("51-60 of 60")).toBeInTheDocument();
   });
 
   it("says so when there is nothing, and offers no paging", () => {

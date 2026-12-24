@@ -309,10 +309,11 @@ describe("openRoomConnection", () => {
     expect(latest().isSubscribed(`/topic/room.${ROOM_ID}.start`)).toBe(true);
     latest().emit(`/topic/room.${ROOM_ID}.start`, {
       type: "GAME_START_STATUS",
-      payload: { phase: "FAILED", reason: "NO_HOST_AVAILABLE" },
+      payload: { phase: "FAILED", elapsedMs: 5000, reason: "NO_HOST_AVAILABLE" },
     });
     expect(handlers.onStartStatus).toHaveBeenCalledWith({
       phase: "FAILED",
+      elapsedMs: 5000,
       reason: "NO_HOST_AVAILABLE",
     });
   });

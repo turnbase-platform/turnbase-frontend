@@ -60,7 +60,7 @@ export function RoomPanel({
         </div>
       </header>
 
-      {!connected && <Banner status="warning" title="Connection lost — reconnecting." />}
+      {!connected && <Banner status="warning" title="Connection lost. Reconnecting." />}
 
       <ParticipantPanel snapshot={snapshot} userId={userId} connection={connection} />
 

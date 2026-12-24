@@ -11,7 +11,7 @@ import styles from "./StatisticsView.module.css";
  */
 export function StatisticsView({ statistics }: { statistics: StatisticsData }) {
   const { state } = statistics;
-  if (state.status === "loading") return <Text>Loading…</Text>;
+  if (state.status === "loading") return <Text>Loading...</Text>;
   if (state.status === "error") {
     return <LoadError message="Could not load statistics." onRetry={statistics.retry} />;
   }
@@ -37,7 +37,7 @@ export function StatisticsView({ statistics }: { statistics: StatisticsData }) {
                 {state.statistics.mostPlayedGame.title}
               </Link>
             ) : (
-              "—"
+              "None yet"
             )}
           </dd>
         </dl>

@@ -1,10 +1,4 @@
-.controls {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-3);
-}
-
-.top {
+.strip {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -14,7 +8,7 @@
 
 .code {
   font-family: var(--tb-pixel);
-  font-size: 1.875rem;
+  font-size: 1.5rem;
   letter-spacing: 0.08em;
   color: var(--tb-cyan-text);
 }
@@ -23,10 +17,4 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--spacing-2);
-}
-
-.unmet {
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }

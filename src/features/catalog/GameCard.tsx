@@ -33,7 +33,7 @@ export function GameCard({ game, index = 0 }: { game: CatalogGame; index?: numbe
             <BadgeLabel badge={game.badge} />
           </div>
           <Text type="supporting" color="secondary">
-            By {game.authorUsername} · version {game.version}
+            By {game.authorUsername}, version {game.version}
           </Text>
           <Text color="secondary" maxLines={2}>
             {game.shortDescription}
@@ -44,7 +44,7 @@ export function GameCard({ game, index = 0 }: { game: CatalogGame; index?: numbe
             <Chip>{game.supportsSpectators ? "Spectators" : "No spectators"}</Chip>
           </div>
           <Text type="supporting" color="secondary">
-            Created {formatDate(game.createdAt)} · Updated {formatDate(game.updatedAt)}
+            Created {formatDate(game.createdAt)}, updated {formatDate(game.updatedAt)}
           </Text>
           <CreateRoomButton
             gameId={game.gameId}

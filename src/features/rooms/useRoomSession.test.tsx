@@ -107,6 +107,37 @@ describe("useRoomSession", () => {
     expect(result.current.game).toBeNull();
   });
 
+  it("VW-RLOBBY-018: is opening until the game has something to show, or is refused", () => {
+    const playing = snapshot({
+      state: "IN_PROGRESS",
+      sessionId: "s-1",
+      gameFrontendUrl: "https://g.example/",
+    });
+    connectionState(snapshot());
+    const { result, rerender } = render();
+    expect(result.current.opening).toBe(false);
+
+    connectionState(playing);
+    rerender();
+    expect(result.current.opening).toBe(true);
+    act(() => {
+      result.current.gameOpened();
+    });
+    expect(result.current.opening).toBe(false);
+
+    // The next game in the same room loads afresh.
+    connectionState({ ...playing, sessionId: "s-2" });
+    rerender();
+    expect(result.current.opening).toBe(true);
+    // The retry notice belongs to the game screen, so a refused attach must not hide behind the lobby.
+    vi.mocked(useRoomConnection).mockReturnValue({
+      ...vi.mocked(useRoomConnection)("r-1", null),
+      gameStalled: true,
+    });
+    rerender();
+    expect(result.current.opening).toBe(false);
+  });
+
   it("leaves the room and returns to the list", async () => {
     connectionState(snapshot());
     const { result } = render();

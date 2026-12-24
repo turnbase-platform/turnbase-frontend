@@ -1,0 +1,45 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+}
+
+/* Room for the title and two lines, which is the most any state says at this width. */
+.text {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 5rem;
+  overflow-wrap: anywhere;
+}
+
+.card[data-tone="error"] .title {
+  color: var(--color-text-red);
+}
+
+.card[data-tone="warning"] .title {
+  color: var(--color-text-orange);
+}
+
+.action {
+  flex: none;
+}
+
+/* The action goes under the text, which wraps to as many as four lines. */
+@media (max-width: 640px) {
+  .top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .text {
+    flex: none;
+    min-height: 8rem;
+  }
+}

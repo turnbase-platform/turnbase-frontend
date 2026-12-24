@@ -13,7 +13,7 @@ import {
 } from "./support";
 
 // IMP-M8-16 (RR-07): every route of `src/app/routes.tsx` at 400 px, a phone, with no horizontal
-// scroll. The page is measured once its heading is up, so a view still on "Loading…" is not
+// scroll. The page is measured once its heading is up, so a view still on "Loading..." is not
 // mistaken for a narrow one.
 
 const NARROW = { width: 400, height: 800 };

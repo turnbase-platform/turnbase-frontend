@@ -376,14 +376,17 @@ export async function expectInteractiveInsideViewport(page: Page, label: string)
  * semi-transparent, so a geometry or contrast measurement taken then describes the animation.
  */
 export async function settled(page: Page): Promise<void> {
-  await page.evaluate(() =>
-    Promise.all(
+  await page.evaluate(async () => {
+    const running = () =>
       document
         .getAnimations()
-        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
-        .map((a) => a.finished),
-    ),
-  );
+        .filter(
+          (a) => a.playState === "running" && a.effect?.getComputedTiming().iterations !== Infinity,
+        );
+    // A cancelled animation rejects its promise; it is over too, and another may have replaced it.
+    for (let now = running(); now.length > 0; now = running())
+      await Promise.allSettled(now.map((a) => a.finished));
+  });
 }
 
 /** IMP-M9-09: an axe-core pass with zero violations. `axe.source` is evaluated, so the CSP is not in the way.

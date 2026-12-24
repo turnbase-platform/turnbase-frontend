@@ -40,7 +40,7 @@ function RequestRow({
 
 function Requests({ friends }: { friends: Friends }) {
   const { requests, incoming, outgoing, accept, decline, cancel, reloadRequests } = friends;
-  if (requests.status === "loading") return <Text>Loading…</Text>;
+  if (requests.status === "loading") return <Text>Loading...</Text>;
   if (requests.status === "error") {
     return <LoadError message="Could not load your friend requests." onRetry={reloadRequests} />;
   }
@@ -97,7 +97,7 @@ function Requests({ friends }: { friends: Friends }) {
 
 function YourFriends({ friends }: { friends: Friends }) {
   const { friends: list, remove, reloadFriends } = friends;
-  if (list.status === "loading") return <Text>Loading…</Text>;
+  if (list.status === "loading") return <Text>Loading...</Text>;
   if (list.status === "error") {
     return <LoadError message="Could not load your friends." onRetry={reloadFriends} />;
   }

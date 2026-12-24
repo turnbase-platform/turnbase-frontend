@@ -18,7 +18,7 @@ export function InviteFriendsView({ invite }: { invite: InviteFriends }) {
       <Dialog isOpen={invite.isOpen} onOpenChange={invite.setIsOpen} purpose="form">
         <DialogHeader title="Invite friends" onOpenChange={invite.setIsOpen} />
         <div className={styles.body}>
-          {friends.status === "loading" && <Text>Loading your friends…</Text>}
+          {friends.status === "loading" && <Text>Loading your friends...</Text>}
           {friends.status === "error" && (
             <Banner status="error" title="Could not load your friends. Please try again." />
           )}

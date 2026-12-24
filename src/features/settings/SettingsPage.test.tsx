@@ -242,7 +242,7 @@ describe("SettingsPage (VW-SET-001…007)", () => {
     });
   });
 
-  it("a failed load shows an error with Retry, not a permanent Loading…", async () => {
+  it("a failed load shows an error with Retry, not a permanent Loading...", async () => {
     let calls = 0;
     installFakeApi({
       ...signedIn,
@@ -251,7 +251,7 @@ describe("SettingsPage (VW-SET-001…007)", () => {
     renderAt("/settings");
 
     expect(await screen.findByText("Could not load your account settings.")).toBeInTheDocument();
-    expect(screen.queryByText("Loading…")).toBeNull();
+    expect(screen.queryByText("Loading...")).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "Retry" }));
     expect(await screen.findByRole("button", { name: "Save username" })).toBeInTheDocument();
   });

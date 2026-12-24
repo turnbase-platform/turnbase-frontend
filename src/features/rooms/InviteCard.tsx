@@ -24,7 +24,7 @@ export function InviteCard({
   return (
     <CardPage
       title={room.gameName}
-      subtitle={`Host ${room.hostUsername} · ${String(room.playerCount)}/${String(room.playerCapacity)} players`}
+      subtitle={`Host ${room.hostUsername}, ${String(room.playerCount)}/${String(room.playerCapacity)} players`}
       lead={
         <>
           {code && <div className={styles.code}>{code}</div>}

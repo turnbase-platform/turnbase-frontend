@@ -16,8 +16,16 @@ function setup(url = URL_) {
     }),
     submitGameAction: vi.fn(),
   } as unknown as RoomConnection;
+  const onOpened = vi.fn();
   const view = render(
-    <GameFrame gameFrontendUrl={url} sessionId="s-1" teamId="t-1" connection={connection} />,
+    <GameFrame
+      gameFrontendUrl={url}
+      sessionId="s-1"
+      teamId="t-1"
+      connection={connection}
+      hidden
+      onOpened={onOpened}
+    />,
   );
   const frame = screen.queryByTitle<HTMLIFrameElement>("Game");
   const post = vi.fn();
@@ -31,6 +39,7 @@ function setup(url = URL_) {
   };
   return {
     connection,
+    onOpened,
     frame,
     post,
     deliver,
@@ -134,6 +143,42 @@ describe("GameFrame", () => {
       payload: { reason: "GAME_ERROR", message: "The game encountered an error." },
     });
     expect(screen.getByText("The game encountered an error.")).toBeTruthy();
+  });
+
+  it("loads out of sight and out of reach while it is hidden", () => {
+    const { frame } = setup();
+    expect(frame?.parentElement).toHaveAttribute("inert");
+    expect(frame?.parentElement).toHaveAttribute("data-hidden", "true");
+  });
+
+  it("reports that there is something to show: ready, failed, too slow or unusable", () => {
+    const ready = setup();
+    expect(ready.onOpened).not.toHaveBeenCalled();
+    ready.deliver({ type: "ready" });
+    expect(ready.onOpened).toHaveBeenCalledTimes(1);
+    act(() => {
+      vi.advanceTimersByTime(READY_TIMEOUT_MS);
+    });
+    expect(ready.onOpened).toHaveBeenCalledTimes(1);
+    ready.view.unmount();
+
+    const failed = setup();
+    failed.server({
+      type: "SESSION_FAILED",
+      sessionId: "s-1",
+      payload: { reason: "GAME_ERROR", message: "The game encountered an error." },
+    });
+    expect(failed.onOpened).toHaveBeenCalledTimes(1);
+    failed.view.unmount();
+
+    const slow = setup();
+    act(() => {
+      vi.advanceTimersByTime(READY_TIMEOUT_MS);
+    });
+    expect(slow.onOpened).toHaveBeenCalledTimes(1);
+    slow.view.unmount();
+
+    expect(setup("/relative").onOpened).toHaveBeenCalledTimes(1);
   });
 
   it("stops listening and detaches on unmount", () => {

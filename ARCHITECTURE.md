@@ -37,7 +37,7 @@ umbrella repository.
 1. `CreateRoomButton` → `createRoom` (`roomsApi.ts`); `useJoinByCode` / `joinRoom` for invite codes.
 2. `RoomPage` mounts `useRoomSession`, which opens the STOMP connection with `useRoomConnection` and `openRoomConnection` (`roomSocket.ts`).
 3. `roomReducer.ts` applies snapshots and deltas (`reconcileVersion` decides apply, discard or resync).
-4. `LobbyControls` and `HostControls` send ready and start commands; `GameStartProgress` renders the start status (`startStatus.ts`).
+4. `LobbyStatus` shows what the room waits for (`describeLobby.ts`) and sends ready and start; `GameStartProgress` renders the steps of a start (`startStatus.ts`); `HostControls` kicks and transfers.
 
 ### A move
 

@@ -2,12 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../auth/auth-context";
 import { applyRoomEvent } from "./roomReducer";
 import { openRoomConnection, type RoomConnection, type RoomMembership } from "./roomSocket";
-import type {
-  ChatMessageEnvelope,
-  GameStartStatus,
-  RoomErrorEnvelope,
-  RoomStateSnapshot,
-} from "./rooms-types";
+import type { ReceivedStartStatus } from "./startStatus";
+import type { ChatMessageEnvelope, RoomErrorEnvelope, RoomStateSnapshot } from "./rooms-types";
 
 export interface RoomConnectionState {
   snapshot: RoomStateSnapshot | null;
@@ -20,7 +16,7 @@ export interface RoomConnectionState {
   /** The game attach was dropped by the rate limiter and the automatic retries ran out. */
   gameStalled: boolean;
   /** What the last `START_GAME` is doing; `null` before one begins and once the game has. */
-  startStatus: GameStartStatus | null;
+  startStatus: ReceivedStartStatus | null;
 }
 
 export type RoomEnd = { kind: "CLOSED"; reason: string } | { kind: "KICKED" };
@@ -53,7 +49,7 @@ export function useRoomConnection(
   const [ended, setEnded] = useState<RoomEnd | null>(null);
   const [connection, setConnection] = useState<RoomConnection | null>(null);
   const [gameStalled, setGameStalled] = useState(false);
-  const [startStatus, setStartStatus] = useState<GameStartStatus | null>(null);
+  const [startStatus, setStartStatus] = useState<ReceivedStartStatus | null>(null);
   const seenMessageIds = useRef(new Set<string>());
 
   // Adjusting state during render (not in the effect below) on a room change — the React-
@@ -105,8 +101,17 @@ export function useRoomConnection(
           if (error.code === "KICKED") setEnded({ kind: "KICKED" });
           else setLastError(error);
         },
-        onStartStatus: setStartStatus,
-        onConnectionChange: setConnected,
+        onStartStatus: (status) => {
+          // A new start: what stopped the last one no longer matters.
+          if (status.phase === "STARTING") setLastError(null);
+          setStartStatus({ ...status, receivedAt: Date.now() });
+        },
+        onConnectionChange: (up) => {
+          setConnected(up);
+          // What happened to the start while we were away is unknown. If it is still going on, the
+          // next repeat says so.
+          if (!up) setStartStatus(null);
+        },
         onGameStalled: setGameStalled,
       },
     );

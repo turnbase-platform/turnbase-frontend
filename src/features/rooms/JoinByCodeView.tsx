@@ -21,7 +21,7 @@ export function JoinByCodeView({
   if (state.status === "failed") {
     return (
       <CardPage
-        title="We couldn’t find that room"
+        title="We could not find that room"
         subtitle="Check the code with your friend, or browse open rooms."
       >
         <Banner status="error" title={state.reason} />
@@ -31,7 +31,7 @@ export function JoinByCodeView({
   }
   return (
     <CardPage title="Join a room">
-      <Text>Joining…</Text>
+      <Text>Joining...</Text>
     </CardPage>
   );
 }

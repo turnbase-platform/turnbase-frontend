@@ -25,17 +25,17 @@ function view(state: JoinState, onEnter = vi.fn()) {
 }
 
 describe("JoinByCodeView", () => {
-  it.each(["resolving", "joining"] as const)("says Joining… while %s", (status) => {
+  it.each(["resolving", "joining"] as const)("says Joining... while %s", (status) => {
     view({ status });
     expect(screen.getByRole("heading", { level: 1, name: "Join a room" })).toBeInTheDocument();
-    expect(screen.getByText("Joining…")).toBeInTheDocument();
+    expect(screen.getByText("Joining...")).toBeInTheDocument();
   });
 
   it("shows the code, names the room and offers both roles", async () => {
     const onEnter = view({ status: "choose", room: ROOM });
     expect(screen.getByText("NOVA-7Q")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1, name: "Tic-Tac-Toe" })).toBeInTheDocument();
-    expect(screen.getByText("Host bob · 1/2 players")).toBeInTheDocument();
+    expect(screen.getByText("Host bob, 1/2 players")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Join as player" }));
     expect(onEnter).toHaveBeenCalledWith("PLAYER");
     await userEvent.click(screen.getByRole("button", { name: "Join as spectator" }));
@@ -45,7 +45,7 @@ describe("JoinByCodeView", () => {
   it("shows why it failed and links to the active rooms", () => {
     view({ status: "failed", reason: "This invite link is not valid." });
     expect(
-      screen.getByRole("heading", { level: 1, name: "We couldn’t find that room" }),
+      screen.getByRole("heading", { level: 1, name: "We could not find that room" }),
     ).toBeInTheDocument();
     expect(screen.getByText("This invite link is not valid.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Browse active rooms" })).toHaveAttribute(

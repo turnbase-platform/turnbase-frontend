@@ -190,7 +190,7 @@ export function LandingView({
           </Glass>
           <footer className={styles.foot}>
             <Text type="supporting" color="secondary">
-              TurnBase · games that wait for you
+              TurnBase: games that wait for you
             </Text>
             <div className={styles.footEnd}>
               <Button label="SDK docs" variant="ghost" size="sm" href={SDK_URL} target="_blank" />

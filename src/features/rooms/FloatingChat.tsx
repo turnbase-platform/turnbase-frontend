@@ -29,7 +29,7 @@ export function FloatingChat({ chat, onDock }: { chat: Chat; onDock: () => void 
         {...handle}
         tabIndex={0}
         role="group"
-        aria-label="Chat window — drag to move, or use the arrow keys"
+        aria-label="Chat window. Drag to move, or use the arrow keys"
       >
         <IChat size={16} />
         <Text type="supporting" color="secondary">

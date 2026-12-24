@@ -16,6 +16,9 @@ export interface RoomGameProps {
   snapshot: RoomStateSnapshot;
   /** The session being shown — kept after `GAME_ENDED` so the iframe can display results. */
   game: { sessionId: string; gameFrontendUrl: string };
+  /** The game is loading and the lobby is still on screen: render the frame only, unseen. */
+  opening?: boolean;
+  onOpened?: () => void;
   userId: string | null;
   connection: RoomConnection;
   visibility?: RoomResource["visibility"];
@@ -38,6 +41,8 @@ export interface RoomGameProps {
 export function RoomGame({
   snapshot,
   game,
+  opening = false,
+  onOpened,
   userId,
   connection,
   visibility,
@@ -47,7 +52,7 @@ export function RoomGame({
   onLeave,
   onReturnToLobby,
 }: RoomGameProps) {
-  useImmersive();
+  useImmersive(!opening);
   // Held here, above the panel and the window, so a draft and the channel survive a dock or undock.
   const chat = useChat(snapshot, userId, chatMessages, connection);
   const [floating, setFloating] = useState(false);
@@ -57,6 +62,8 @@ export function RoomGame({
     <>
       <GameFrame
         fill
+        hidden={opening}
+        onOpened={onOpened}
         gameFrontendUrl={game.gameFrontendUrl}
         sessionId={game.sessionId}
         teamId={me?.teamId ?? null}
@@ -64,7 +71,7 @@ export function RoomGame({
       />
       {gameStalled && (
         <div className={styles.stalled}>
-          <Banner status="error" title="The game could not be loaded — too many requests." />
+          <Banner status="error" title="The game could not be loaded: too many requests." />
           <Button
             label="Retry"
             variant="primary"
@@ -75,7 +82,7 @@ export function RoomGame({
           />
         </div>
       )}
-      {floating && chat.available && (
+      {!opening && floating && chat.available && (
         <FloatingChat
           chat={chat}
           onDock={() => {
@@ -83,22 +90,24 @@ export function RoomGame({
           }}
         />
       )}
-      <RoomDock warning={!connected}>
-        <RoomPanel
-          snapshot={snapshot}
-          userId={userId}
-          connection={connection}
-          visibility={visibility}
-          connected={connected}
-          chat={chat}
-          chatFloating={floating}
-          onUndockChat={() => {
-            setFloating(true);
-          }}
-          onLeave={onLeave}
-          onReturnToLobby={onReturnToLobby}
-        />
-      </RoomDock>
+      {!opening && (
+        <RoomDock warning={!connected}>
+          <RoomPanel
+            snapshot={snapshot}
+            userId={userId}
+            connection={connection}
+            visibility={visibility}
+            connected={connected}
+            chat={chat}
+            chatFloating={floating}
+            onUndockChat={() => {
+              setFloating(true);
+            }}
+            onLeave={onLeave}
+            onReturnToLobby={onReturnToLobby}
+          />
+        </RoomDock>
+      )}
     </>
   );
 }

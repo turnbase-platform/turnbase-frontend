@@ -257,10 +257,19 @@ describe("Lobby as a non-host player (VW-RLOBBY-001…004)", () => {
   });
 
   it("shows every participant what the host's Start is doing, and why it failed", async () => {
-    await open({ startStatus: { phase: "WAITING_FOR_HOST" } });
+    await open({
+      startStatus: { phase: "WAITING_FOR_HOST", elapsedMs: 0, receivedAt: Date.now() },
+    });
     expect(screen.getByText(/Waiting for a game server to come online/)).toBeInTheDocument();
     cleanup();
-    await open({ startStatus: { phase: "FAILED", reason: "NO_HOST_AVAILABLE" } });
+    await open({
+      startStatus: {
+        phase: "FAILED",
+        reason: "NO_HOST_AVAILABLE",
+        elapsedMs: 0,
+        receivedAt: Date.now(),
+      },
+    });
     expect(screen.getByText(/No game server is available right now/)).toBeInTheDocument();
   });
 
@@ -272,9 +281,9 @@ describe("Lobby as a non-host player (VW-RLOBBY-001…004)", () => {
     });
   });
 
-  it("shows the reconnection banner while the socket is down", async () => {
+  it("says that it reconnects while the socket is down", async () => {
     await open({ connected: false });
-    expect(screen.getByText(/Connection lost — reconnecting/)).toBeInTheDocument();
+    expect(screen.getByText("Connection lost")).toBeInTheDocument();
   });
 
   it("explains removal by the host and by closure", async () => {
@@ -348,7 +357,7 @@ describe("Lobby as the host (VW-RLOBBY-006, 009, 011, 014)", () => {
     await openAsHost({
       lastError: { code: "START_CONDITIONS_NOT_MET", message: "x", details: {} },
     });
-    expect(screen.getByText(/not every start condition is met/)).toBeInTheDocument();
+    expect(screen.getByText(/Not every start condition is met/)).toBeInTheDocument();
   });
 
   it("kicks and transfers host to another player only", async () => {
@@ -448,8 +457,23 @@ describe("Invite friends (VW-RLOBBY-005)", () => {
   });
 });
 
+/** The game says it is ready, which takes the lobby off the screen (VW-RLOBBY-018). */
+function gameReady() {
+  const frame = screen.getByTitle<HTMLIFrameElement>("Game");
+  act(() => {
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        data: { type: "ready" },
+        origin: new URL(frame.src).origin,
+        source: frame.contentWindow,
+      }),
+    );
+  });
+}
+
 /** The room panel is behind the dock while a game is shown (`immersive-room.md` §2.2). */
 async function openPanel() {
+  if (!screen.queryByRole("button", { name: "Room menu" })) gameReady();
   await userEvent.click(screen.getByRole("button", { name: "Room menu" }));
 }
 

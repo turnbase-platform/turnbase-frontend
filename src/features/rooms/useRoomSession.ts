@@ -31,6 +31,10 @@ export function useRoomSession(roomId: string, room: RoomResource, instanceHint:
     setGame({ sessionId: snapshot.sessionId, gameFrontendUrl: snapshot.gameFrontendUrl });
   }
 
+  // The lobby stays on screen until the game has something to show (VW-RLOBBY-018).
+  const [openedSession, setOpenedSession] = useState<string | null>(null);
+  const opening = game !== null && openedSession !== game.sessionId && !connectionState.gameStalled;
+
   // FR-DC-008: a participant in Lobby, or on the results overlay (the snapshot is back in LOBBY),
   // loses the seat on a reload — ask first. Not for spectators, In Progress rooms or a left room.
   const [left, setLeft] = useState(false);
@@ -41,6 +45,10 @@ export function useRoomSession(roomId: string, room: RoomResource, instanceHint:
     ...connectionState,
     userId,
     game,
+    opening,
+    gameOpened: () => {
+      setOpenedSession(game?.sessionId ?? null);
+    },
     inviteCode: room.inviteCode,
     visibility: room.visibility,
     gameId: room.gameId,

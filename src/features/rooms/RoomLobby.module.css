@@ -1,3 +1,24 @@
+/* Taken and open seats are one list to the eye: an open one becomes a taken one in place. */
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+/* Every seat is as tall as one with the host's buttons in it, taken or not. */
+.seats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  margin: 0;
+  padding: 0;
+}
+
+.seats > * {
+  box-sizing: border-box;
+  min-height: 3.25rem;
+}
+
 .open {
   display: flex;
   align-items: center;
@@ -7,15 +28,16 @@
   border: 1px dashed var(--tb-line);
 }
 
-.footer {
+/* As tall as the role button that comes and goes in it. */
+.head {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--spacing-3);
+  gap: var(--spacing-2);
+  min-height: 2.25rem;
 }
 
-.actions {
+.side {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-2);
+  flex-direction: column;
+  gap: var(--spacing-5);
 }

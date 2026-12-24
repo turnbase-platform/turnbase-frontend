@@ -11,7 +11,7 @@ const WATCH_START = () => {
   const read = () => {
     const row = document
       .querySelector('[aria-label="Starting the game"]')
-      ?.closest('[aria-live="polite"]');
+      ?.closest('[aria-current="step"]');
     const text = (row ? row.textContent : "").trim();
     if (text && seen.at(-1)?.text !== text) seen.push({ at: Date.now(), text });
   };
@@ -60,9 +60,7 @@ test("both players see the game start progress, then the game opens", async ({ b
     expect(seen.length, `${p.name} saw no start progress`).toBeGreaterThan(0);
     // Every line shown is one of the known phases — nothing stale or misleading.
     for (const s of seen) {
-      expect(s.text).toMatch(
-        /^(Starting the game|Waiting for a game server|Loading the game|The game server did not answer)/,
-      );
+      expect(s.text).toMatch(/^(Find a game server|Set up the game|Open the game)/);
     }
     // The progress card is gone once the game is up.
     await expect(p.page.getByLabel("Starting the game")).toHaveCount(0);

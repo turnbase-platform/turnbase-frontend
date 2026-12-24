@@ -120,7 +120,7 @@ function Rows({ catalog }: { catalog: Catalog }) {
   if (state.status === "loading")
     return (
       <div className={styles.status}>
-        <Text>Loading…</Text>
+        <Text>Loading...</Text>
       </div>
     );
   if (state.status === "error")

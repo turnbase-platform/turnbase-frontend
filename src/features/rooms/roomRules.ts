@@ -20,10 +20,19 @@ export function unmetStartConditions(snapshot: RoomStateSnapshot, minPlayers: nu
   if (seated < minPlayers) {
     unmet.push(`The game needs at least ${String(minPlayers)} players; ${String(seated)} joined.`);
   }
-  for (const entry of snapshot.players) {
-    if (entry.playerId !== snapshot.hostId && !entry.ready) {
-      unmet.push(`${entry.username} is not ready.`);
-    }
-  }
+  const waiting = snapshot.players
+    .filter((entry) => entry.playerId !== snapshot.hostId && !entry.ready)
+    .map((entry) => entry.username);
+  if (waiting.length > 0) unmet.push(describeNotReady(waiting));
   return unmet;
+}
+
+/** Names at most this many players: one sentence, whatever the size of the room. */
+const MAX_NAMED = 2;
+
+function describeNotReady(names: string[]): string {
+  const [first = "", second = ""] = names;
+  if (names.length === 1) return `${first} is not ready.`;
+  if (names.length === MAX_NAMED) return `${first} and ${second} are not ready.`;
+  return `${first}, ${second} and ${String(names.length - MAX_NAMED)} more are not ready.`;
 }

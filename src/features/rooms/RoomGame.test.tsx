@@ -123,7 +123,7 @@ describe("RoomGame — the immersive room", () => {
     setup({ connected: false });
     expect(screen.getByRole("img", { name: "Connection lost" })).toBeInTheDocument();
     await openPanel();
-    expect(screen.getByText(/Connection lost — reconnecting/)).toBeInTheDocument();
+    expect(screen.getByText(/Connection lost. Reconnecting/)).toBeInTheDocument();
   });
 
   it("asks before leaving, and sends nothing on Stay", async () => {

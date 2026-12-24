@@ -23,8 +23,8 @@
   min-height: inherit;
 }
 
-/* Any transform, even the identity the page-turn animation leaves behind, makes the pane the
-   containing block of its fixed descendants — and the game frame and the dock are fixed to the
+/* A transform, such as the page-turn animation while it runs, makes the pane the containing block
+   of its fixed descendants — and the game frame and the dock are fixed to the
    window (`immersive-room.md` §2.1). */
 .main[data-frame="immersive"] .pane {
   transform: none !important;

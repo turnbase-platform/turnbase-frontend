@@ -28,12 +28,12 @@ test.setTimeout(180_000);
 
 const DESKTOP = [1280, 1920] as const;
 
-/** The page is measured once its heading is up, so a view still on "Loading…" is not mistaken for a finished one. */
+/** The page is measured once its heading is up, so a view still on "Loading..." is not mistaken for a finished one. */
 async function sweep(page: Page, label: string, navigate?: string): Promise<void> {
   if (navigate) await page.goto(navigate);
   await viewIsUp(page);
   // A settled page: no skeletons or spinners still on their way out.
-  await expect(page.getByText("Loading…")).toHaveCount(0);
+  await expect(page.getByText("Loading...")).toHaveCount(0);
   for (const width of DESKTOP) {
     await page.setViewportSize({ width, height: 900 });
     await expectInteractiveInsideViewport(page, `${label} at ${String(width)} px`);

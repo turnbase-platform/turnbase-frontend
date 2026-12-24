@@ -4,5 +4,5 @@ import type { CatalogGame } from "./catalog-types";
 export function playerRange(game: Pick<CatalogGame, "minPlayers" | "maxPlayers">): string {
   return game.minPlayers === game.maxPlayers
     ? String(game.minPlayers)
-    : `${String(game.minPlayers)}–${String(game.maxPlayers)}`;
+    : `${String(game.minPlayers)}-${String(game.maxPlayers)}`;
 }

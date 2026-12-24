@@ -186,7 +186,7 @@ export function CodeWindow() {
   return (
     <Card padding={0} elevation="med">
       <div className={styles.file}>
-        MyGame.java<Chip>Rules · server</Chip>
+        MyGame.java<Chip>Rules, on the server</Chip>
       </div>
       <pre className={styles.codeBlock} tabIndex={0}>
         <span className={styles.k}>public class</span> <span className={styles.t}>MyGame</span>{" "}
@@ -200,7 +200,7 @@ export function CodeWindow() {
         {"\n  }\n}"}
       </pre>
       <div className={styles.file}>
-        main.ts<Chip>Board · browser</Chip>
+        main.ts<Chip>Board, in the browser</Chip>
       </div>
       <pre className={styles.codeBlock} tabIndex={0}>
         <span className={styles.k}>const</span> {"client = "}

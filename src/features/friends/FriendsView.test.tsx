@@ -103,9 +103,9 @@ describe("FriendsView", () => {
 
   it("shows loading for both lists", async () => {
     view(friends({ friends: { status: "loading" }, requests: { status: "loading" } }));
-    expect(screen.getByText("Loading…")).toBeTruthy();
+    expect(screen.getByText("Loading...")).toBeTruthy();
     await openRequests();
-    expect(screen.getByText("Loading…")).toBeTruthy();
+    expect(screen.getByText("Loading...")).toBeTruthy();
   });
 
   it("offers Retry for the requests list", async () => {

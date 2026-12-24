@@ -47,7 +47,7 @@ describe("InviteFriendsView", () => {
   });
 
   it.each([
-    [{ status: "loading" }, "Loading your friends…"],
+    [{ status: "loading" }, "Loading your friends..."],
     [{ status: "error" }, "Could not load your friends. Please try again."],
     [{ status: "ready", items: [] }, /no friends to invite yet/],
   ] as const)("shows %j", (friends, text) => {

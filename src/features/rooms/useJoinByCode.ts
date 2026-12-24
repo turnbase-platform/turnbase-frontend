@@ -11,7 +11,7 @@ export type JoinState =
   | { status: "failed"; reason: string };
 
 const INVALID_CODE = "This invite link is not valid, has expired, or the room has closed.";
-const NO_ROLE = "This room has no available role — it is full and cannot be spectated.";
+const NO_ROLE = "This room has no available role: it is full and cannot be spectated.";
 
 /** VW-JOIN-001…003 / FR-JOIN-003…006: resolve the code, then join, asking for a role only if both are open. */
 export function useJoinByCode(code: string) {

@@ -100,14 +100,14 @@ describe("GameDetailView", () => {
       />,
       { wrapper: wrapper() },
     );
-    expect(screen.getByText("Players: 2–6")).toBeInTheDocument();
+    expect(screen.getByText("Players: 2-6")).toBeInTheDocument();
   });
 
   it("loading, gone and error each say what happened", () => {
     const { rerender } = render(<GameDetailView state={{ status: "loading" }} />, {
       wrapper: wrapper(),
     });
-    expect(screen.getByText("Loading…")).toBeInTheDocument();
+    expect(screen.getByText("Loading...")).toBeInTheDocument();
 
     rerender(<GameDetailView state={{ status: "gone" }} />);
     expect(screen.getByText("This game no longer exists.")).toBeInTheDocument();

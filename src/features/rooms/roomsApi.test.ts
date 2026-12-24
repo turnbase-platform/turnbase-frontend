@@ -107,6 +107,26 @@ describe("joinRoom", () => {
     expect(wait).toHaveBeenCalledWith(50);
   });
 
+  it("outlasts the longest game start: 40 s for a server and 35 s to create the session", async () => {
+    const LOCK_WAIT_MS = 2000;
+    let waited = 0;
+    installFakeApi({
+      "POST /api/rooms/room-1/participants": () => {
+        waited += LOCK_WAIT_MS;
+        return { status: 503, body: { status: 503, title: "busy", retryAfterMs: 2000 } };
+      },
+    });
+    await expect(
+      joinRoom("room-1", "PLAYER", {
+        wait: (ms) => {
+          waited += ms;
+          return Promise.resolve();
+        },
+      }),
+    ).rejects.toMatchObject({ status: 503 });
+    expect(waited).toBeGreaterThanOrEqual(75_000);
+  });
+
   it("surfaces a 503 with no retryAfterMs immediately, since it is not this retry contract", async () => {
     installFakeApi({
       "POST /api/rooms/room-1/participants": { status: 503, body: { status: 503, title: "down" } },

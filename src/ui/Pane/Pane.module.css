@@ -19,16 +19,18 @@
   }
 }
 
+/* `backwards`, not `both`: a transform kept after the animation, even the identity, would make the
+   pane the containing block of the game frame, which loads fixed to the window behind the lobby. */
 .pane[data-direction="fwd"] {
-  animation: forward 0.26s var(--tb-ease) both;
+  animation: forward 0.26s var(--tb-ease) backwards;
 }
 
 .pane[data-direction="back"] {
-  animation: backward 0.26s var(--tb-ease) both;
+  animation: backward 0.26s var(--tb-ease) backwards;
 }
 
 .pane[data-direction="up"] {
-  animation: rise 0.28s var(--tb-ease) both;
+  animation: rise 0.28s var(--tb-ease) backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

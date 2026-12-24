@@ -21,6 +21,10 @@ export interface GameFrameProps {
   onLog?: (entries: GameLogEntry[]) => void;
   /** Fill the window instead of a fixed-height strip (`immersive-room.md` §2.1). */
   fill?: boolean;
+  /** Load without being seen or reached: the lobby is still on screen (`immersive-room.md` §2.0). */
+  hidden?: boolean;
+  /** There is something to show: the game is ready, or it failed, or it is taking too long. */
+  onOpened?: () => void;
 }
 
 /**
@@ -35,18 +39,25 @@ export function GameFrame({
   connection,
   onLog,
   fill = false,
+  hidden = false,
+  onOpened,
 }: GameFrameProps) {
   const gameOrigin = useMemo(() => trustedGameOrigin(gameFrontendUrl), [gameFrontendUrl]);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [timedOut, setTimedOut] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const onLogRef = useRef(onLog);
+  const onOpenedRef = useRef(onOpened);
   useEffect(() => {
+    onOpenedRef.current = onOpened;
     onLogRef.current = onLog;
   });
 
   useEffect(() => {
-    if (!gameOrigin) return;
+    if (!gameOrigin) {
+      onOpenedRef.current?.();
+      return;
+    }
     let isReady = false;
     const relay = new GameRelay(sessionId, {
       post: (message: GameInbound) => {
@@ -57,6 +68,7 @@ export function GameFrame({
       onLog: (entries) => onLogRef.current?.(entries),
       onSessionFailed: (payload) => {
         setFailure(payload.message);
+        onOpenedRef.current?.();
       },
     });
 
@@ -69,6 +81,7 @@ export function GameFrame({
         isReady = true;
         setTimedOut(false);
         relay.markReady();
+        onOpenedRef.current?.();
       } else {
         // No identity is added: the acting player is the server's determination (FR-FA-002).
         connection.submitGameAction(message.payload);
@@ -79,7 +92,9 @@ export function GameFrame({
       relay.receive(raw);
     });
     const timer = setTimeout(() => {
-      if (!isReady) setTimedOut(true);
+      if (isReady) return;
+      setTimedOut(true);
+      onOpenedRef.current?.();
     }, READY_TIMEOUT_MS);
 
     return () => {
@@ -94,7 +109,12 @@ export function GameFrame({
   }
 
   return (
-    <div className={styles.frame} data-fill={fill || undefined}>
+    <div
+      className={styles.frame}
+      data-fill={fill || undefined}
+      data-hidden={hidden || undefined}
+      inert={hidden}
+    >
       <div className={styles.notices}>
         {failure !== null && <Banner status="error" title={failure} />}
         {timedOut && <Banner status="warning" title="The game is taking too long to start." />}

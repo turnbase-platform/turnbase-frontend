@@ -41,3 +41,10 @@
 .notices {
   display: contents;
 }
+
+/* Transparent, not display:none: the game must lay itself out at its real size before it is seen,
+   and browsers stop painting frames that are not displayed. */
+.frame[data-hidden] {
+  opacity: 0;
+  pointer-events: none;
+}

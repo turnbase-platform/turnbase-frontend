@@ -135,7 +135,7 @@ describe("ProfilePage (VW-PROF-001…008)", () => {
 
     expect(await screen.findByText("Total games played")).toBeInTheDocument();
     expect(screen.getByText("0")).toBeInTheDocument();
-    expect(screen.getByText("—")).toBeInTheDocument();
+    expect(screen.getByText("None yet")).toBeInTheDocument();
   });
 
   it("an error response renders a message with a retry that reloads the profile", async () => {

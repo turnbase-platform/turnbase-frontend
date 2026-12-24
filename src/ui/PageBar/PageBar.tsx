@@ -36,7 +36,7 @@ export function PageBar({
     <nav className={styles.bar} aria-label={`${noun} pages`}>
       <span className={styles.count}>
         <Text type="supporting" color="secondary">
-          {total ? `${String(from)}–${String(to)} of ${String(total)}` : `No ${noun}`}
+          {total ? `${String(from)}-${String(to)} of ${String(total)}` : `No ${noun}`}
         </Text>
       </span>
       <div className={styles.size}>
@@ -67,7 +67,7 @@ export function PageBar({
           {pageWindow(page, pages).map((n, i) =>
             n === null ? (
               <span key={`gap-${String(i)}`} className={styles.gap} aria-hidden="true">
-                …
+                ...
               </span>
             ) : (
               <span key={n} className={styles.number}>

@@ -27,7 +27,7 @@ const signedIn = authWrapper(
 describe("GameCard", () => {
   it("FR-CAT-002: a range of players, both flags, and no badge for an unverified game", () => {
     render(<GameCard game={GAME} />, { wrapper: signedIn });
-    expect(screen.getByText("2–6")).toBeInTheDocument();
+    expect(screen.getByText("2-6")).toBeInTheDocument();
     expect(screen.getByText("No AI")).toBeInTheDocument();
     expect(screen.getByText("Spectators")).toBeInTheDocument();
     expect(screen.queryByText("Official")).toBeNull();

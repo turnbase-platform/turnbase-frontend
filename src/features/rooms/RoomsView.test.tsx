@@ -185,8 +185,8 @@ describe("RoomsView", () => {
     expect(rooms.refresh).toHaveBeenCalled();
   });
 
-  it("shows Loading… while the first page loads", () => {
+  it("shows Loading... while the first page loads", () => {
     view(model({ state: { status: "loading" } }));
-    expect(screen.getByText("Loading…")).toBeInTheDocument();
+    expect(screen.getByText("Loading...")).toBeInTheDocument();
   });
 });

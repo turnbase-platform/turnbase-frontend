@@ -18,7 +18,7 @@ export function GameDetailView({ state }: { state: GameDetailState }) {
   if (state.status === "loading")
     return (
       <div className={styles.page}>
-        <Text>Loading…</Text>
+        <Text>Loading...</Text>
       </div>
     );
   if (state.status === "not-found") return <NotFoundPage />;
@@ -79,7 +79,7 @@ export function GameDetailView({ state }: { state: GameDetailState }) {
             />
           </div>
           <Text type="supporting" color="secondary">
-            By <Link href={`/users/${game.authorUsername}`}>{game.authorUsername}</Link> · version{" "}
+            By <Link href={`/users/${game.authorUsername}`}>{game.authorUsername}</Link>, version{" "}
             {game.version}
           </Text>
         </div>

@@ -29,7 +29,7 @@ export function HistoryView({ history }: { history: History }) {
           startIcon={ISearch}
         />
       </div>
-      {state.status === "loading" && <Text>Loading…</Text>}
+      {state.status === "loading" && <Text>Loading...</Text>}
       {state.status === "error" && (
         <LoadError message="Could not load game history." onRetry={history.retry} />
       )}

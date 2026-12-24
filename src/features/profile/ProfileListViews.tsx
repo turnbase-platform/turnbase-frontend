@@ -18,7 +18,7 @@ interface Section<T> {
 /** FR-PROF friends tab: a card per friend, no presence indicator (ADR-0017 §4). */
 export function FriendsView({ friends }: { friends: Section<FriendSummary> }) {
   const { state, retry } = friends;
-  if (state.status === "loading") return <Text>Loading…</Text>;
+  if (state.status === "loading") return <Text>Loading...</Text>;
   if (state.status === "error")
     return <LoadError message="Could not load friends." onRetry={retry} />;
   if (state.items.length === 0) return <EmptyState title="No friends yet" isCompact />;
@@ -43,7 +43,7 @@ export function FriendsView({ friends }: { friends: Section<FriendSummary> }) {
 /** The profile's uploaded games, each linking to its catalog page. */
 export function UploadedGamesView({ games }: { games: Section<OwnedGame> }) {
   const { state, retry } = games;
-  if (state.status === "loading") return <Text>Loading…</Text>;
+  if (state.status === "loading") return <Text>Loading...</Text>;
   if (state.status === "error") {
     return <LoadError message="Could not load uploaded games." onRetry={retry} />;
   }

@@ -1,52 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
-import { authWrapper, fakeAuth } from "../../test/authWrapper";
-import { REGISTERED } from "../../test/fakeApi";
+import { render, screen, within } from "@testing-library/react";
 import { GameStartProgress } from "./GameStartProgress";
-import { isStartInProgress, START_FAILURE_TEXT, START_PHASE_TEXT } from "./startStatus";
-
-const wrapper = authWrapper(fakeAuth(REGISTERED));
+import { START_STEPS } from "./startStatus";
 
 describe("GameStartProgress", () => {
-  it("renders nothing before a start begins", () => {
-    const { container } = render(<GameStartProgress status={null} showFailure />, { wrapper });
-    expect(container).toBeEmptyDOMElement();
+  it("names every step before a start, and marks none", () => {
+    render(<GameStartProgress step={null} />);
+    expect(screen.getAllByRole("listitem")).toHaveLength(START_STEPS.length);
+    expect(screen.queryByRole("listitem", { current: "step" })).toBeNull();
+    expect(screen.queryByRole("status")).toBeNull();
   });
 
-  it.each(Object.entries(START_PHASE_TEXT))("shows a spinner and text for %s", (phase, text) => {
-    render(
-      <GameStartProgress
-        status={{ phase: phase as keyof typeof START_PHASE_TEXT }}
-        showFailure={false}
-      />,
-      { wrapper },
-    );
-    expect(screen.getByRole("status", { name: "Starting the game" })).toBeInTheDocument();
-    expect(screen.getByText(text)).toBeInTheDocument();
-  });
-
-  it("says why a start failed, for the participants who did not press Start", () => {
-    render(
-      <GameStartProgress status={{ phase: "FAILED", reason: "HOST_UNRESPONSIVE" }} showFailure />,
-      { wrapper },
-    );
-    expect(screen.getByText(START_FAILURE_TEXT.HOST_UNRESPONSIVE)).toBeInTheDocument();
-  });
-
-  it("leaves the failure to the host's own banner", () => {
-    const { container } = render(
-      <GameStartProgress
-        status={{ phase: "FAILED", reason: "NO_HOST_AVAILABLE" }}
-        showFailure={false}
-      />,
-      { wrapper },
-    );
-    expect(container).toBeEmptyDOMElement();
-  });
-
-  it("counts every phase but FAILED, and no status, as not in progress", () => {
-    expect(isStartInProgress(null)).toBe(false);
-    expect(isStartInProgress({ phase: "FAILED", reason: "NO_HOST_AVAILABLE" })).toBe(false);
-    expect(isStartInProgress({ phase: "RETRYING" })).toBe(true);
+  it.each([0, 1, 2])("marks step %i and puts the spinner there", (step) => {
+    render(<GameStartProgress step={step} />);
+    const current = screen.getByRole("listitem", { current: "step" });
+    expect(current).toHaveTextContent(START_STEPS[step] ?? "");
+    expect(within(current).getByRole("status", { name: "Starting the game" })).toBeInTheDocument();
+    const states = screen.getAllByRole("listitem").map((item) => item.dataset.state);
+    expect(states.filter((state) => state === "done")).toHaveLength(step);
   });
 });

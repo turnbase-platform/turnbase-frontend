@@ -9,6 +9,7 @@ import noRawColorCss from "./eslint-rules/no-raw-color-css.js";
 import noRawSpacingCss from "./eslint-rules/no-raw-spacing-css.js";
 import noRawColorTsx from "./eslint-rules/no-raw-color-tsx.js";
 import noDanger from "./eslint-rules/no-danger.js";
+import asciiText from "./eslint-rules/ascii-text.js";
 
 // design-system.md §5 Enforcement (FR-TOK-008): local rules, no third-party package defines
 // them. No allow-list on either. Raw colours live in src/theme/palette.ts (a .ts file, outside the
@@ -19,6 +20,7 @@ const localTokenRules = {
   "no-raw-spacing-css": noRawSpacingCss,
   "no-raw-color-tsx": noRawColorTsx,
   "no-danger": noDanger,
+  "ascii-text": asciiText,
 };
 
 // conventions.md §2: flat config, typescript-eslint strict + stylistic (type-aware),
@@ -96,6 +98,11 @@ export default tseslint.config(
   {
     files: ["**/*.tsx"],
     rules: { "local/no-raw-color-tsx": "error" },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/**/*.test.{ts,tsx}", "src/test/**"],
+    rules: { "local/ascii-text": "error" },
   },
   {
     files: ["**/*.css"],

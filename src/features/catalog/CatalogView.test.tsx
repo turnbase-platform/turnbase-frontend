@@ -62,10 +62,10 @@ describe("CatalogView", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Games" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Tic-Tac-Toe" })).toHaveAttribute("href", "/games/g-1");
     expect(screen.getByText("Official")).toBeInTheDocument();
-    expect(screen.getByText(/By TurnBase · version 1\.2\.0/)).toBeInTheDocument();
+    expect(screen.getByText(/By TurnBase, version 1\.2\.0/)).toBeInTheDocument();
     expect(screen.getByText("AI")).toBeInTheDocument();
     expect(screen.getByText("No spectators")).toBeInTheDocument();
-    expect(screen.getByText(/Created .*2026 · Updated .*2026/)).toBeInTheDocument();
+    expect(screen.getByText(/Created .*2026, updated .*2026/)).toBeInTheDocument();
   });
 
   it("shows a player range when the minimum and maximum differ", () => {
@@ -80,7 +80,7 @@ describe("CatalogView", () => {
         },
       }),
     );
-    expect(screen.getByText("2–4")).toBeInTheDocument();
+    expect(screen.getByText("2-4")).toBeInTheDocument();
   });
 
   it("FR-CAT-003: the short description is on the card, with no row to expand", () => {
@@ -99,7 +99,7 @@ describe("CatalogView", () => {
   it("FR-CAT-004: the range, and the page the bar asks for, come from the envelope", async () => {
     const catalog = model();
     view(catalog);
-    expect(screen.getByText("1–25 of 60")).toBeInTheDocument();
+    expect(screen.getByText("1-25 of 60")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Next page" }));
     expect(catalog.setPage).toHaveBeenCalledWith(2);
   });
@@ -133,7 +133,7 @@ describe("CatalogView", () => {
 
   it("says so while loading, and when the load failed", () => {
     view(model({ state: { status: "loading" } }));
-    expect(screen.getByText("Loading…")).toBeInTheDocument();
+    expect(screen.getByText("Loading...")).toBeInTheDocument();
   });
 
   it("explains a failed load", () => {
