@@ -101,7 +101,9 @@ describe("denialMessage (AUD-16)", () => {
     expect(denialMessage(refused(429, "Too many", 90), "x")).toBe(
       "Too many requests. Please try again in 2 minutes.",
     );
-    expect(denialMessage(refused(503), "x")).toMatch(/temporarily unavailable/);
+    expect(denialMessage(refused(503), "x")).toMatch(/^The room is temporarily unavailable/);
+    const away = new ApiError(503, { type: "https://turnbase.io/errors/service-unavailable" });
+    expect(denialMessage(away, "x")).toMatch(/^TurnBase is temporarily unavailable/);
     expect(denialMessage(refused(500, "NPE"), "x")).toMatch(/our side/);
   });
 

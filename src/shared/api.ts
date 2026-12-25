@@ -58,6 +58,9 @@ export function denialMessage(error: unknown, fallback: string): string {
   if (error.status === 429) return rateLimitMessage(error, "requests");
   if (error.status === 403) return "You do not have permission to do that.";
   if (error.status === 404) return "This room does not exist, or it has been closed.";
+  if (error.status === 503 && error.problem.type?.endsWith("/service-unavailable")) {
+    return "TurnBase is temporarily unavailable. Please try again in a moment.";
+  }
   if (error.status === 503) return "The room is temporarily unavailable. Please try again.";
   if (error.status >= 500) return "Something went wrong on our side. Please try again.";
   return error.problem.detail ?? fallback;
