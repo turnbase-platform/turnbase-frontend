@@ -30,6 +30,7 @@ const snapshot = (extra: Partial<RoomStateSnapshot> = {}): RoomStateSnapshot =>
       { playerId: "u-2", username: "bob", teamId: null, ready: true, connected: true },
     ],
     aiPlayers: [],
+    disconnectedPlayers: [],
     spectators: [{ playerId: "u-5", username: "sam" }],
     spectatorCapacity: 8,
     spectatingEnabled: true,

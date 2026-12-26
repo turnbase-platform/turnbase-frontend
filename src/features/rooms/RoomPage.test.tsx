@@ -524,9 +524,7 @@ describe("In-game and results views (VW-RGAME-001…016, VW-RRESULT-001…005)",
     await open(
       playing({
         hostId: "u-1",
-        players: snapshot().players.map((p) =>
-          p.playerId === "u-9" ? { ...p, connected: false } : p,
-        ),
+        disconnectedPlayers: [{ playerId: "u-9", graceRemainingSeconds: 40 }],
       }),
     );
     await openPanel();

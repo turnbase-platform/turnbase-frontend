@@ -35,6 +35,7 @@ const snapshot = (over: Partial<RoomStateSnapshot> = {}) =>
       },
     ],
     aiPlayers: [],
+    disconnectedPlayers: [],
     spectators: [],
     spectatorCapacity: 0,
     spectatingEnabled: false,

@@ -23,9 +23,16 @@ describe("SeatBadges", () => {
   it("shows readiness for a guest, and a dropped connection", () => {
     const { rerender } = render(<SeatBadges player={player()} isHost={false} />);
     expect(screen.getByText("Not ready")).toBeInTheDocument();
-    rerender(<SeatBadges player={player({ ready: true, connected: false })} isHost={false} />);
+    rerender(
+      <SeatBadges player={player({ ready: true, connected: false })} isHost={false} disconnected />,
+    );
     expect(screen.getByText("Ready")).toBeInTheDocument();
     expect(screen.getByText("Disconnected")).toBeInTheDocument();
+  });
+
+  it("does not call a player who has not opened the room yet disconnected", () => {
+    render(<SeatBadges player={player({ connected: false })} isHost={false} />);
+    expect(screen.queryByText("Disconnected")).toBeNull();
   });
 
   it("leaves readiness out once the game has started", () => {

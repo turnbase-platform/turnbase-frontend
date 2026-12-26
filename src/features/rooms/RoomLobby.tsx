@@ -189,7 +189,13 @@ export function RoomLobby({
                     name={entry.username}
                     you={entry.playerId === userId}
                     badges={
-                      <SeatBadges player={entry} isHost={entry.playerId === snapshot.hostId} />
+                      <SeatBadges
+                        player={entry}
+                        isHost={entry.playerId === snapshot.hostId}
+                        disconnected={snapshot.disconnectedPlayers.some(
+                          (held) => held.playerId === entry.playerId,
+                        )}
+                      />
                     }
                     actions={
                       isHost && entry.playerId !== userId ? (

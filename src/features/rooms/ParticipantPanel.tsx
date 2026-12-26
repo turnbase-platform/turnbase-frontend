@@ -35,6 +35,9 @@ export function ParticipantPanel({ snapshot, userId, connection }: ParticipantPa
             <SeatBadges
               player={entry}
               isHost={entry.playerId === snapshot.hostId}
+              disconnected={snapshot.disconnectedPlayers.some(
+                (held) => held.playerId === entry.playerId,
+              )}
               showReady={false}
             />
           }

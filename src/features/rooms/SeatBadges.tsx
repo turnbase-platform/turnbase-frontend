@@ -6,10 +6,17 @@ import type { RoomPlayer } from "./rooms-types";
 export function SeatBadges({
   player,
   isHost,
+  disconnected = false,
   showReady = true,
 }: {
   player: RoomPlayer;
   isHost: boolean;
+  /**
+   * The player's connection dropped and the slot is held (`disconnectedPlayers`). Not
+   * `!player.connected`: that is also true of somebody who has not opened the room yet, and a first
+   * connection is announced to nobody, so the badge would stay after they arrive.
+   */
+  disconnected?: boolean;
   /** Readiness means nothing once the game has started. */
   showReady?: boolean;
 }) {
@@ -25,7 +32,7 @@ export function SeatBadges({
           />
         )
       )}
-      {!player.connected && <Badge label="Disconnected" variant="warning" />}
+      {disconnected && <Badge label="Disconnected" variant="warning" />}
     </>
   );
 }
