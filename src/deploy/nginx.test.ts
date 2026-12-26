@@ -127,10 +127,20 @@ describe("routing (local-environment.md §1)", () => {
   });
 
   it("proxies to the configured upstream, defaulting to platform:8080", () => {
-    expect(render({}).config).toContain("proxy_pass http://platform:8080;");
-    expect(render({ TURNBASE_FRONTEND_UPSTREAM: "monolith:9000" }).config).toContain(
-      "proxy_pass http://monolith:9000;",
+    const upstream = (config: string) =>
+      /map \$host \$platform_upstream \{\s+default ([^;]+);/.exec(config)?.[1];
+    expect(upstream(render({}).config)).toBe("platform:8080");
+    expect(upstream(render({ TURNBASE_FRONTEND_UPSTREAM: "monolith:9000" }).config)).toBe(
+      "monolith:9000",
     );
+  });
+
+  // nginx looks a literal name up once, at start: a platform container replaced later, at another
+  // address, was a 502 for everybody until the frontend was restarted too.
+  it("names the platform through a variable everywhere, so its address is looked up again", () => {
+    const targets = [...render({}).config.matchAll(/proxy_pass ([^;]+);/g)].map((m) => m[1]);
+    expect(targets).toHaveLength(7);
+    for (const target of targets) expect(target).toContain("$");
   });
 
   it("proxies exactly /auth/google and /auth/callback — never an /auth/ prefix (IMP-GATE-76)", () => {
@@ -180,7 +190,7 @@ describe("routing (local-environment.md §1)", () => {
     expect(config).toContain("resolver 10.96.0.10 valid=5s ipv6=off;");
     expect(config).toContain("proxy_pass http://$ws_pod.tb-pods.ns.svc.cluster.local:8080;");
     expect(config).toContain("error_page 418 502 504 = @ws_service;");
-    expect(config).toMatch(/location @ws_service \{\s+proxy_pass http:\/\/tb-platform:8080;/);
+    expect(config).toMatch(/location @ws_service \{\s+proxy_pass http:\/\/\$platform_upstream;/);
   });
 
   it("matches the hint both raw and as the browser encodes it", () => {

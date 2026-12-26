@@ -29,6 +29,13 @@ map $arg_instance $ws_pod {
 # resolving within seconds, and a failed lookup falls back to the Service anyway.
 resolver ${TURNBASE_DNS_RESOLVER} valid=5s ipv6=off;
 
+# The platform, as a variable on purpose: nginx looks a name written into `proxy_pass` up once, at start,
+# and a platform container replaced later at another address would be a 502 until this one restarts.
+# The resolver knows no search domains, so in Kubernetes the name must be the full one.
+map $host $platform_upstream {
+  default ${TURNBASE_FRONTEND_UPSTREAM};
+}
+
 # The client's address as reported by the deployment's own proxies, when it names any
 # (15-derive-origins.envsh). It becomes $remote_addr, so the headers below still overwrite what the client sent.
 ${TURNBASE_REAL_IP}
@@ -64,7 +71,7 @@ server {
   }
 
   location / {
-    proxy_pass http://${TURNBASE_FRONTEND_UPSTREAM};
+    proxy_pass http://$platform_upstream;
     proxy_http_version 1.1;
     proxy_set_header Host $http_host;
     proxy_set_header X-Forwarded-For $remote_addr;
@@ -94,13 +101,13 @@ server {
   }
 
   location /api/ {
-    proxy_pass http://${TURNBASE_FRONTEND_UPSTREAM};
+    proxy_pass http://$platform_upstream;
   }
 
   # sse-notifications.md: a long-lived text/event-stream. Buffered, nothing reaches the browser
   # until the buffer fills; the 30 s keepalive comment stays inside the read timeout.
   location = /api/notifications/stream {
-    proxy_pass http://${TURNBASE_FRONTEND_UPSTREAM};
+    proxy_pass http://$platform_upstream;
     proxy_buffering off;
     proxy_cache off;
     proxy_read_timeout 1h;
@@ -130,7 +137,7 @@ server {
   }
 
   location @ws_service {
-    proxy_pass http://${TURNBASE_FRONTEND_UPSTREAM};
+    proxy_pass http://$platform_upstream;
     proxy_set_header Host $http_host;
     proxy_set_header X-Forwarded-For $remote_addr;
     proxy_set_header X-Forwarded-Proto $scheme;
@@ -144,11 +151,11 @@ server {
   # (oauth-rest-api.md §4 redirects the browser to it) and must reach the SPA fallback below
   # (IMP-GATE-76).
   location = /auth/google {
-    proxy_pass http://${TURNBASE_FRONTEND_UPSTREAM};
+    proxy_pass http://$platform_upstream;
   }
 
   location = /auth/callback {
-    proxy_pass http://${TURNBASE_FRONTEND_UPSTREAM};
+    proxy_pass http://$platform_upstream;
   }
 
   # IMP-M10-18: `add_header` is inherited only by a location that sets none of its own, so the four
